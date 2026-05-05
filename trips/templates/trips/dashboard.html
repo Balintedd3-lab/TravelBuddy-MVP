@@ -1,0 +1,107 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="page-banner" style="background-image:url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80');">
+  <div class="page-banner-content">
+    <h2 class="section-title mb-1">Personal Dashboard</h2>
+    <p class="subtle mb-0">Welcome {{ user.username }}. Your workspace is customized to your activity.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card card-body"><div class="subtle">Trips Created</div><div class="metric counter" data-target="{{ total_trips }}">0</div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="subtle">Invites Pending</div><div class="metric counter" data-target="{{ invitations_pending }}">0</div><small class="subtle">Waiting for response</small></div></div>
+  <div class="col-md-2"><div class="card card-body"><div class="subtle">Accepted</div><div class="metric counter" data-target="{{ accepted_count }}">0</div></div></div>
+  <div class="col-md-2"><div class="card card-body"><div class="subtle">Declined</div><div class="metric counter" data-target="{{ declined_count }}">0</div></div></div>
+  <div class="col-md-2"><div class="card card-body"><div class="subtle">Maybe</div><div class="metric counter" data-target="{{ maybe_count }}">0</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card card-body">
+      <div class="subtle">Trips Created This Week</div>
+      <div class="metric counter" data-target="{{ trips_this_week }}">0</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card card-body">
+      <div class="subtle">Trips Created Last Week</div>
+      <div class="metric counter" data-target="{{ trips_last_week }}">0</div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex gap-2 mb-4 flex-wrap">
+  <a href="{% url 'trip_create' %}" class="btn btn-success">Create New Trip</a>
+  <a href="{% url 'trip_list' %}" class="btn btn-outline-light">Browse All Trips</a>
+  <a href="{% url 'notifications_list' %}" class="btn btn-outline-light">Open Notifications</a>
+  <a href="{% url 'profile' %}" class="btn btn-outline-light">Edit Profile</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card card-body h-100">
+      <h5 class="section-title">Upcoming Trips</h5>
+      <ul class="list-group list-group-flush">
+        {% for trip in upcoming_trips %}
+          <li class="list-group-item px-0 d-flex justify-content-between bg-transparent"><span>{{ trip.title }}</span><small>{{ trip.start_date }}</small></li>
+        {% empty %}
+          <li class="list-group-item px-0 bg-transparent">No upcoming trips.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card card-body h-100">
+      <h5 class="section-title">Recent Notifications</h5>
+      <ul class="list-group list-group-flush">
+        {% for n in recent_notifications %}
+          <li class="list-group-item px-0 bg-transparent">{{ n.message }}</li>
+        {% empty %}
+          <li class="list-group-item px-0 bg-transparent">No notifications yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  {% if is_organizer %}
+  <div class="col-lg-6">
+    <div class="card card-body h-100">
+      <h5 class="section-title">Organizer Panel</h5>
+      <p class="subtle">Trips you manage and own.</p>
+      <ul class="list-group list-group-flush">
+        {% for trip in my_trips|slice:':6' %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center bg-transparent">
+            <span>{{ trip.title }}</span>
+            <a href="{% url 'trip_detail' trip.pk %}" class="btn btn-sm btn-outline-light">Manage</a>
+          </li>
+        {% empty %}
+          <li class="list-group-item px-0 bg-transparent">You have not created any trips yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if is_participant %}
+  <div class="col-lg-6">
+    <div class="card card-body h-100">
+      <h5 class="section-title">Participant Panel</h5>
+      <p class="subtle">Invitations and your current responses.</p>
+      <ul class="list-group list-group-flush">
+        {% for invite in invitations|slice:':6' %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center bg-transparent">
+            <span>{{ invite.trip.title }} - {{ invite.get_status_display }}</span>
+            <a href="{% url 'trip_detail' invite.trip.pk %}" class="btn btn-sm btn-outline-light">Open</a>
+          </li>
+        {% empty %}
+          <li class="list-group-item px-0 bg-transparent">No invitations yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

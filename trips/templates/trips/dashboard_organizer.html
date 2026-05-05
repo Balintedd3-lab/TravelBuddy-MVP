@@ -1,0 +1,63 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="page-banner" style="background-image:url('https://images.unsplash.com/photo-1493558103817-58b2924bce98?auto=format&fit=crop&w=1600&q=80');">
+  <div class="page-banner-content">
+    <h2 class="section-title mb-1">Organizer Dashboard</h2>
+    <p class="subtle mb-0">Manage trips, participants, and planning progress professionally.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card card-body"><div class="subtle">Trips Created</div><div class="metric counter" data-target="{{ total_trips }}">0</div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="subtle">Upcoming Owned</div><div class="metric counter" data-target="{{ upcoming_owned }}">0</div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="subtle">Accepted Participants</div><div class="metric counter" data-target="{{ total_participants }}">0</div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="subtle">Pending Invites</div><div class="metric counter" data-target="{{ invitations_pending }}">0</div></div></div>
+</div>
+
+<div class="d-flex gap-2 mb-4 flex-wrap">
+  <a href="{% url 'trip_create' %}" class="btn btn-success">Create New Trip</a>
+  <a href="{% url 'trip_list' %}" class="btn btn-outline-light">View Trip Catalog</a>
+  <a href="{% url 'notifications_list' %}" class="btn btn-outline-light">Notifications</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card card-body h-100">
+      <h5 class="section-title">My Trips</h5>
+      <ul class="list-group list-group-flush">
+        {% for trip in my_trips|slice:':8' %}
+          <li class="list-group-item px-0 d-flex justify-content-between bg-transparent">
+            <span>{{ trip.title }}</span>
+            <a href="{% url 'trip_detail' trip.pk %}" class="btn btn-sm btn-outline-light">Manage</a>
+          </li>
+        {% empty %}
+          <li class="list-group-item px-0 bg-transparent">No trips yet. Start by creating one.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-body h-100">
+      <h5 class="section-title">Recent Notifications</h5>
+      <ul class="list-group list-group-flush">
+        {% for n in recent_notifications %}
+          <li class="list-group-item px-0 bg-transparent">{{ n.message }}</li>
+        {% empty %}
+          <li class="list-group-item px-0 bg-transparent">No notifications yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card card-body mt-3">
+  <h5 class="section-title">Recent Activity</h5>
+  <ul class="list-group list-group-flush">
+    {% for item in activity_feed %}
+      <li class="list-group-item px-0 bg-transparent">{{ item.get_action_display }}{% if item.trip %} - {{ item.trip.title }}{% endif %} <small class="subtle d-block">{{ item.created_at|date:'Y-m-d H:i' }}</small></li>
+    {% empty %}
+      <li class="list-group-item px-0 bg-transparent">No recent activity yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

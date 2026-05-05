@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block content %}
+<h2>Invite User to {{ trip.title }}</h2>
+<div class="card card-body" style="max-width: 520px;">
+  <form method="post">{% csrf_token %}
+    {{ form|crispy }}
+    <button class="btn btn-primary">Send Invite</button>
+  </form>
+</div>
+{% endblock %}

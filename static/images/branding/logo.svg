@@ -1,0 +1,27 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TravelBuddy logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A1D7A"/>
+      <stop offset="55%" stop-color="#0066FF"/>
+      <stop offset="100%" stop-color="#00D4FF"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".8"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity=".08"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#03113d" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <rect x="30" y="30" width="452" height="452" rx="110" fill="url(#bg)" filter="url(#shadow)"/>
+  <path d="M104 132h304a26 26 0 0 1 0 52H104a26 26 0 0 1 0-52z" fill="url(#glass)"/>
+
+  <g transform="translate(80 120)">
+    <path d="M178 72l110 44-110 44-110-44 110-44z" fill="#DFF5FF" opacity=".95"/>
+    <path d="M178 160l110-44v88l-110 44-110-44v-88l110 44z" fill="#BDE9FF" opacity=".92"/>
+    <path d="M178 92l60 24-60 24-60-24 60-24z" fill="#0A1D7A" opacity=".9"/>
+    <path d="M286 188l38-14-38-14" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="320" cy="174" r="10" fill="#FFFFFF"/>
+  </g>
+</svg>

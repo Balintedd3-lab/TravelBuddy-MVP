@@ -1,0 +1,154 @@
+﻿{% extends 'base.html' %}
+{% load tz %}
+{% block content %}
+<div class="trip-detail-shell">
+  <section class="trip-hero card overflow-hidden mb-4 fade-in">
+    <img class="trip-cover" style="height:250px;" src="https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&fit=crop&w=1400&q=80" alt="Trip landscape">
+    <div class="card-body trip-hero-body">
+      <div class="d-flex justify-content-between flex-wrap gap-2 mb-2 align-items-start">
+        <div>
+          <h1 class="section-title mb-1">{{ trip.title }}</h1>
+          <p class="subtle mb-0">Created by {{ trip.created_by.username }}</p>
+        </div>
+        <span class="badge bg-primary px-3 py-2">{{ trip.get_status_display }}</span>
+      </div>
+
+      <div class="mb-3">
+        <small class="subtle">Trip Progress</small>
+        <div class="progress mt-1" style="height:10px;">
+          <div class="progress-bar {% if trip.status == 'planned' %}bg-info{% elif trip.status == 'confirmed' %}bg-primary{% elif trip.status == 'completed' %}bg-success{% else %}bg-danger{% endif %}" role="progressbar" style="width:{% if trip.status == 'planned' %}25{% elif trip.status == 'confirmed' %}60{% elif trip.status == 'completed' %}100{% else %}100{% endif %}%"></div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap mt-2">
+          <span class="badge bg-info">Planned</span>
+          <span class="badge bg-primary">Confirmed</span>
+          <span class="badge bg-success">Completed</span>
+          <span class="badge bg-danger">Cancelled</span>
+        </div>
+      </div>
+
+      <p class="mb-0 trip-description">{{ trip.description|default:'No description provided.' }}</p>
+    </div>
+  </section>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card card-body mb-3 trip-panel">
+        <h4 class="section-title mb-3">Trip Information</h4>
+        <div class="trip-info-grid">
+          <div class="trip-info-item"><span class="trip-info-label">Destination</span><span class="trip-info-value">{{ trip.destination }}</span></div>
+          <div class="trip-info-item"><span class="trip-info-label">Dates</span><span class="trip-info-value">{{ trip.start_date }} to {{ trip.end_date }}</span></div>
+          <div class="trip-info-item"><span class="trip-info-label">Meeting Point</span><span class="trip-info-value">{{ trip.meeting_point }}</span></div>
+          <div class="trip-info-item"><span class="trip-info-label">Estimated Budget</span><span class="trip-info-value">GBP {{ trip.estimated_budget }}</span></div>
+          <div class="trip-info-item"><span class="trip-info-label">Category</span><span class="trip-info-value">{{ trip.get_category_display }}</span></div>
+          <div class="trip-info-item"><span class="trip-info-label">Max Participants</span><span class="trip-info-value">{{ trip.max_participants }}</span></div>
+        </div>
+      </div>
+
+      <div class="card card-body trip-panel">
+        <h4 class="section-title mb-3">Trip Discussion</h4>
+        <form method="post" class="mb-3">{% csrf_token %}
+          <input type="hidden" name="add_comment" value="1">
+          <div class="mb-2">{{ comment_form.comment }}</div>
+          <button class="btn btn-primary">Post Comment</button>
+        </form>
+
+        <ul class="list-group comment-list">
+          {% for c in comments %}
+            <li class="list-group-item bg-transparent">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="avatar-chip">{{ c.user.username|slice:":1"|upper }}</span>
+                <strong>{{ c.user.username }}</strong>
+                <small class="subtle">{{ c.created_at|localtime|date:'Y-m-d H:i' }}</small>
+              </div>
+              <div>{{ c.comment }}</div>
+            </li>
+          {% empty %}
+            <li class="list-group-item bg-transparent">No comments yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-5 trip-side-col">
+      <div class="card card-body mb-3 trip-panel">
+        <h4 class="section-title mb-3">Your RSVP</h4>
+        {% if user_rsvp %}<p class="mb-2 subtle">Current: <strong>{{ user_rsvp.get_status_display }}</strong></p>{% endif %}
+        <form method="post" action="{% url 'update_rsvp' trip.pk %}" class="d-flex gap-2 align-items-center">{% csrf_token %}
+          <select name="status" class="form-select">
+            <option value="pending" {% if user_rsvp and user_rsvp.status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="accepted" {% if user_rsvp and user_rsvp.status == 'accepted' %}selected{% endif %}>Accepted</option>
+            <option value="declined" {% if user_rsvp and user_rsvp.status == 'declined' %}selected{% endif %}>Declined</option>
+            <option value="maybe" {% if user_rsvp and user_rsvp.status == 'maybe' %}selected{% endif %}>Maybe</option>
+          </select>
+          <button class="btn btn-primary">Save</button>
+        </form>
+      </div>
+
+      <div class="card card-body mb-3 trip-panel">
+        <h4 class="section-title mb-3">Participant Summary</h4>
+        <div class="d-flex gap-2 flex-wrap mb-3">
+          {% for row in participant_stats %}
+            {% if row.status == 'accepted' %}<span class="badge-soft badge-accepted">Accepted: {{ row.total }}</span>{% endif %}
+            {% if row.status == 'declined' %}<span class="badge-soft badge-declined">Declined: {{ row.total }}</span>{% endif %}
+            {% if row.status == 'maybe' %}<span class="badge-soft badge-maybe">Maybe: {{ row.total }}</span>{% endif %}
+            {% if row.status == 'pending' %}<span class="badge-soft">Pending: {{ row.total }}</span>{% endif %}
+          {% empty %}
+            <span class="subtle">No RSVPs yet.</span>
+          {% endfor %}
+        </div>
+        <ul class="list-group participant-list">
+          {% for p in participants %}
+            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+              <span class="d-flex align-items-center gap-2">
+                <span class="avatar-chip">{{ p.user.username|slice:":1"|upper }}</span>
+                {{ p.user.username }}
+              </span>
+              <span>{{ p.get_status_display }}</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item bg-transparent">No participants yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+    {% if request.user == trip.created_by %}
+    <div class="card card-body mb-3 trip-panel">
+      <h4 class="section-title mb-3">Invite User(s)</h4>
+      <form method="post" action="{% url 'invite_user' trip.pk %}">{% csrf_token %}
+        <div class="invite-picker mb-3">
+          <div class="invite-picker-head">
+            <div>
+              <small class="subtle invite-label">Select users to invite</small>
+              <div class="invite-selected-count"><span data-invite-count>0</span> selected</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-light invite-select-all-btn" data-invite-select-all>Select All</button>
+          </div>
+          <div class="invite-user-list">
+            {% for invite_user in available_invite_users %}
+              <label class="invite-user-item">
+                <input class="form-check-input invite-user-check" type="checkbox" name="user_ids" value="{{ invite_user.id }}">
+                <span class="invite-user-meta">
+                  <span class="invite-user-name">{{ invite_user.username }}</span>
+                  <small class="subtle invite-user-email">{{ invite_user.email|default:"No email" }}</small>
+                </span>
+              </label>
+            {% empty %}
+              <div class="subtle">No available users to invite.</div>
+            {% endfor %}
+          </div>
+        </div>
+        <button class="btn btn-primary invite-submit-btn">Send Invitations</button>
+      </form>
+      <small class="subtle mt-1 d-block">Invite one or many users in a single action.</small>
+    </div>
+
+      <div class="d-flex gap-2">
+        <a href="{% url 'trip_edit' trip.pk %}" class="btn btn-warning">Edit Trip</a>
+        <a href="{% url 'trip_delete' trip.pk %}" class="btn btn-danger js-confirm-cancel">Cancel Trip</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

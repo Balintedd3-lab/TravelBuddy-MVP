@@ -1,0 +1,102 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<section class="premium-hero fade-in" id="hero">
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="hero-layer hero-layer-back"></div>
+  <div class="hero-layer hero-layer-mid"></div>
+
+  <div class="hero-content-wrap">
+    <div class="hero-copy" data-tilt-card>
+      <span class="pill-glow">TravelBuddy Platform</span>
+      <h1 class="hero-title">Professional Group Trip Planning, Simplified</h1>
+      <p class="hero-subtitle">Plan company retreats, student tours, and family adventures with immersive coordination, RSVP tracking, and real-time updates.</p>
+      <div class="hero-cta-row">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="btn btn-hero-solid">Open Dashboard</a>
+          <a href="{% url 'trip_create' %}" class="btn btn-hero-ghost">Create Trip</a>
+        {% else %}
+          <a href="{% url 'register' %}" class="btn btn-hero-solid">Get Started</a>
+          <a href="{% url 'login' %}" class="btn btn-hero-ghost">Sign In</a>
+        {% endif %}
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card glass" data-reveal>
+          <div class="stat-number counter" data-target="{{ total_trips }}">0</div>
+          <div class="stat-label">Trips Planned</div>
+        </div>
+        <div class="stat-card glass" data-reveal>
+          <div class="stat-number counter" data-target="{{ total_travelers }}">0</div>
+          <div class="stat-label">Active Travelers</div>
+        </div>
+        <div class="stat-card glass" data-reveal>
+          <div class="stat-number counter" data-target="{{ satisfaction_score }}">0</div>
+          <div class="stat-label">Satisfaction %</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-mockup" data-tilt-card>
+      <div class="mockup-frame glass">
+        <div class="mockup-topbar">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="mockup-grid">
+          <div class="mockup-panel tall mockup-photo" style="background-image:url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=80');"></div>
+          <div class="mockup-panel"></div>
+          <div class="mockup-panel"></div>
+          <div class="mockup-panel wide mockup-photo" style="background-image:url('https://images.unsplash.com/photo-1500835556837-99ac94a94552?auto=format&fit=crop&w=1200&q=80');"></div>
+        </div>
+      </div>
+      <img src="https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&fit=crop&w=1200&q=80" alt="Aerial travel scene" class="hero-photo">
+    </div>
+  </div>
+</section>
+
+{% if top_destinations %}
+<section class="premium-features">
+  <div class="section-head" data-reveal>
+    <h2 class="section-title">Top Destinations</h2>
+    <p class="subtle">Live ranking from trips stored in the database.</p>
+  </div>
+  <div class="bento-grid">
+    {% for item in top_destinations %}
+    <article class="bento-card glass" data-tilt-card data-reveal>
+      <div class="iso-icon">📍</div>
+      <h4>{{ item.destination }}</h4>
+      <p>{{ item.total }} trip{{ item.total|pluralize }} planned</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="premium-features" id="features">
+  <div class="section-head" data-reveal>
+    <h2 class="section-title">Built for Modern Travel Teams</h2>
+    <p class="subtle">Enterprise-grade experience with startup-level speed and flexibility.</p>
+  </div>
+
+  <div class="bento-grid">
+    <article class="bento-card glass" data-tilt-card data-reveal>
+      <div class="iso-icon">✈</div>
+      <h4>Smart Trip Builder</h4>
+      <p>Create structured itineraries with dates, budgets, and participation limits.</p>
+    </article>
+    <article class="bento-card glass" data-tilt-card data-reveal>
+      <div class="iso-icon">◉</div>
+      <h4>Live RSVP Tracking</h4>
+      <p>Monitor accepted, declined, and maybe attendees in real time.</p>
+    </article>
+    <article class="bento-card glass" data-tilt-card data-reveal>
+      <div class="iso-icon">⌁</div>
+      <h4>In-App Notifications</h4>
+      <p>Keep every participant informed with instant status updates.</p>
+    </article>
+    <article class="bento-card glass" data-tilt-card data-reveal>
+      <div class="iso-icon">▦</div>
+      <h4>Role-Aware Dashboards</h4>
+      <p>Organizers and participants get personalized views and quick actions.</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

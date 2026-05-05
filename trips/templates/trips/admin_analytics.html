@@ -1,0 +1,119 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="page-banner mb-4" style="background-image:url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=80');">
+  <div class="page-banner-content">
+    <h1 class="section-title mb-2">Admin Analytics Dashboard</h1>
+    <p class="subtle mb-0">Platform-wide metrics and operational insights for TravelBuddy management.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3"><div class="card card-body analytics-kpi"><div class="subtle">Total Users</div><div class="metric">{{ total_users }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-body analytics-kpi"><div class="subtle">Total Trips</div><div class="metric">{{ total_trips }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-body analytics-kpi"><div class="subtle">Total RSVPs</div><div class="metric">{{ total_rsvps }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-body analytics-kpi"><div class="subtle">Notifications</div><div class="metric">{{ total_notifications }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card card-body h-100 analytics-panel">
+      <h5 class="section-title mb-3">Trips by Status</h5>
+      <div class="chart-wrap"><canvas id="tripStatusChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-body h-100 analytics-panel">
+      <h5 class="section-title mb-3">RSVP Funnel</h5>
+      <div class="chart-wrap"><canvas id="rsvpStatusChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card card-body h-100 analytics-panel">
+      <h5 class="section-title mb-3">Top Organizers</h5>
+      <ul class="list-group list-group-flush">
+        {% for user in top_organizers %}
+          <li class="list-group-item px-0 d-flex justify-content-between bg-transparent"><span>{{ user.username }}</span><strong>{{ user.trip_count }}</strong></li>
+        {% empty %}
+          <li class="list-group-item px-0 bg-transparent">No organizers yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-body h-100 analytics-panel">
+      <h5 class="section-title mb-3">Latest Trips</h5>
+      <ul class="list-group list-group-flush">
+        {% for trip in latest_trips %}
+          <li class="list-group-item px-0 d-flex justify-content-between bg-transparent"><span>{{ trip.title }} by {{ trip.created_by.username }}</span><small>{{ trip.created_at|date:'Y-m-d' }}</small></li>
+        {% empty %}
+          <li class="list-group-item px-0 bg-transparent">No recent trips.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card card-body analytics-panel mt-3">
+  <h5 class="section-title mb-3">Recent Activity Timeline</h5>
+  <ul class="list-group list-group-flush">
+    {% for item in recent_activity %}
+      <li class="list-group-item px-0 bg-transparent d-flex justify-content-between align-items-start gap-2">
+        <span><strong>{{ item.user.username }}</strong> - {{ item.get_action_display }}{% if item.trip %} ({{ item.trip.title }}){% endif %}</span>
+        <small class="subtle text-end">{{ item.created_at|date:'Y-m-d H:i' }}</small>
+      </li>
+    {% empty %}
+      <li class="list-group-item px-0 bg-transparent">No recent activity yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{ trips_by_status|json_script:'tripsByStatusData' }}
+{{ rsvps_by_status|json_script:'rsvpsByStatusData' }}
+<script>
+  const tripsByStatus = JSON.parse(document.getElementById('tripsByStatusData').textContent);
+  const rsvpsByStatus = JSON.parse(document.getElementById('rsvpsByStatusData').textContent);
+
+  new Chart(document.getElementById('tripStatusChart'), {
+    type: 'bar',
+    data: {
+      labels: tripsByStatus.map(item => item.status),
+      datasets: [{
+        label: 'Trips',
+        data: tripsByStatus.map(item => item.total),
+        borderRadius: 8,
+        backgroundColor: ['#00D4FF', '#0066FF', '#4F46E5', '#22C55E']
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#d9ecff' }, grid: { color: 'rgba(255,255,255,.08)' } },
+        y: { beginAtZero: true, ticks: { color: '#d9ecff' }, grid: { color: 'rgba(255,255,255,.08)' } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('rsvpStatusChart'), {
+    type: 'doughnut',
+    data: {
+      labels: rsvpsByStatus.map(item => item.status),
+      datasets: [{
+        data: rsvpsByStatus.map(item => item.total),
+        borderWidth: 2,
+        borderColor: '#1b2b68',
+        backgroundColor: ['#22C55E', '#EF4444', '#F59E0B', '#60A5FA']
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      cutout: '55%',
+      plugins: { legend: { labels: { color: '#d9ecff' } } }
+    }
+  });
+</script>
+{% endblock %}

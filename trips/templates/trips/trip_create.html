@@ -1,0 +1,16 @@
+﻿{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block content %}
+<div class="page-banner" style="background-image:url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1400&q=80');">
+  <div class="page-banner-content">
+    <h2 class="section-title mb-1">Create Trip</h2>
+    <p class="subtle mb-0">Set clear details to make planning smooth for everyone.</p>
+  </div>
+</div>
+<div class="card card-body fade-in">
+  <form method="post">{% csrf_token %}
+    {{ form|crispy }}
+    <button class="btn btn-success">Create Trip</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="page-banner" style="background-image:url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1400&q=80');">
+  <div class="page-banner-content">
+    <h2 class="section-title mb-1">Create Account</h2>
+    <p class="subtle mb-0">Join as Organizer or Regular User with a professional onboarding flow.</p>
+  </div>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card card-body p-4 p-md-5 fade-in">
+      <div class="row g-2 mb-4">
+        <div class="col-md-6">
+          <a class="btn btn-outline-light w-100 {% if form.role.value == 'organizer' %}active-nav{% endif %}" href="{% url 'register' %}?role=organizer">Register as Organizer</a>
+        </div>
+        <div class="col-md-6">
+          <a class="btn btn-outline-light w-100 {% if form.role.value == 'traveler' %}active-nav{% endif %}" href="{% url 'register' %}?role=traveler">Register as Regular User</a>
+        </div>
+      </div>
+
+      <form method="post" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Username</label>
+            {{ form.username }}
+            <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Email</label>
+            {{ form.email }}
+            <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Role</label>
+            {{ form.role }}
+            <div class="text-danger small mt-1">{{ form.role.errors }}</div>
+          </div>
+
+          <div class="col-md-6"></div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Password</label>
+            {{ form.password1 }}
+            <div class="text-danger small mt-1">{{ form.password1.errors }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Confirm Password</label>
+            {{ form.password2 }}
+            <div class="text-danger small mt-1">{{ form.password2.errors }}</div>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4">Create Account</button>
+          <a href="{% url 'login' %}" class="btn btn-outline-light px-4">Already have account</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
